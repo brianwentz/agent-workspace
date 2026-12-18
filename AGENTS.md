@@ -139,8 +139,9 @@ variable that selects it.
 - Requires Node ≥ 22.12; currently developed on Node 24.x. All deps are pinned exact — package.json is the source of truth.
 - Couplings: `@types/node` must stay on the Node major bundled by the current Electron (Electron 44 → Node 24), not `latest`; `electron-builder` tracks
   the `v26` npm dist-tag (its `latest` tag lags behind).
-- Dependabot (`.github/dependabot.yml`) opens weekly PRs with a 7-day cooldown; CI runs `npm audit --audit-level=high` after `npm ci`. Dependabot ignores
-  `typescript` majors (see Lint below).
+- Dependabot (`.github/dependabot.yml`) opens weekly PRs with a 7-day cooldown; CI runs `npm audit --omit=dev --audit-level=high` after `npm ci` (shipped deps only — electron-builder still pins
+  `tar@^7`, whose advisories are build-time only). Dependabot ignores `typescript` majors (see Lint below) and `@agentclientprotocol/sdk`
+  majors (2.x removed `ClientSideConnection`/`Client`; port `acpHost.ts` and run `npm run acp:contract` before taking one).
 - `@anthropic-ai/claude-agent-sdk@0.3.299` is pinned — its `manifest.json` targets Claude CLI 2.1.299, so check `claude --version` against it when
   bumping; the `@anthropic-ai/claude-agent-sdk-<platform>` optional deps are install-only (they bundle claude.exe) and must never ship in the installer.
 - The SDK is ESM-only, so it stays `external` in `scripts/build.mjs` and is packaged unpacked: `build.files`/`build.asarUnpack` carry it plus its runtime

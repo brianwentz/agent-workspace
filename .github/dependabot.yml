@@ -28,6 +28,10 @@ updates:
       # has no JS compiler API); a major bump there would break `npm run lint`.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # ACP SDK 2.x removed ClientSideConnection/Client; acpHost.ts is written against 1.x.
+      # Port it (and verify with npm run acp:contract) before taking a major.
+      - dependency-name: "@agentclientprotocol/sdk"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
