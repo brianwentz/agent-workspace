@@ -7,6 +7,7 @@
   "main": "out/main.cjs",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "postinstall": "node scripts/pty-helper-mode.cjs",
     "helper:check": "node scripts/helper-bundle-check.mjs",
     "start": "npm run build && electron .",
     "test:unit": "vitest run tests/unit",

@@ -354,7 +354,7 @@ variable that selects it.
   (`tabs.maxLiveTabs`) and idle discard apply to hidden scopes only — the visible scope's tabs are exempt.
 
 ### Terminal (P4b) & clipboard
-- `node-pty` is N-API, so its win32-x64 prebuild works in Electron without a rebuild — no postinstall; `npm run rebuild:native` (electron-builder
+- `node-pty` is N-API, so its win32-x64 prebuild works in Electron without a rebuild — no rebuild postinstall; the root `postinstall` and `scripts/after-pack.cjs` (darwin, `required`) only run `scripts/pty-helper-mode.cjs`, which chmods node-pty's `spawn-helper` to 0755 — node-pty 1.1.0 ships `prebuilds/darwin-*/spawn-helper` as 0644, and without the exec bit every macOS pty spawn fails with `posix_spawnp failed`; `npm run rebuild:native` (electron-builder
   install-app-deps) exists if a rebuild is ever needed (requires MSVC). node-pty is esbuild-external + `asarUnpack`ed and `build.files`-listed.
   Terminal output is never logged (byte counts only). devin-kind ptys get `WT_SESSION`/`TERM_PROGRAM` when unset so the `devin` CLI doesn't detect
   conhost (`terminal-env` carries `added: [...]`). On quit, `dispose()` taskkills the child tree before `proc.kill()` — ConPTY teardown on a live
