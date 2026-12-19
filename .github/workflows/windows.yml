@@ -24,7 +24,8 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm audit --audit-level=high
+      # Gate only what ships: build tooling (electron-builder pins tar@^7) stays out.
+      - run: npm audit --omit=dev --audit-level=high
 
       - run: npm run typecheck
       - run: npm run lint
@@ -97,7 +98,8 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm audit --audit-level=high
+      # Gate only what ships: build tooling (electron-builder pins tar@^7) stays out.
+      - run: npm audit --omit=dev --audit-level=high
 
       - run: npm run typecheck
       - run: npm run lint

@@ -139,8 +139,9 @@ variable that selects it.
 - Requires Node ≥ 22.12; currently developed on Node 24.x. All deps are pinned exact — package.json is the source of truth.
 - Couplings: `@types/node` must stay on the Node major bundled by the current Electron (Electron 44 → Node 24), not `latest`; `electron-builder` tracks
   the `v26` npm dist-tag (its `latest` tag lags behind).
-- Dependabot (`.github/dependabot.yml`) opens weekly PRs with a 7-day cooldown; CI runs `npm audit --audit-level=high` after `npm ci`. Dependabot ignores
-  `typescript` majors (see Lint below).
+- Dependabot (`.github/dependabot.yml`) opens weekly PRs with a 7-day cooldown; CI runs `npm audit --omit=dev --audit-level=high` after `npm ci` (shipped deps only — electron-builder still pins
+  `tar@^7`, whose advisories are build-time only). Dependabot ignores `typescript` majors (see Lint below) and `@agentclientprotocol/sdk`
+  majors (2.x removed `ClientSideConnection`/`Client`; port `acpHost.ts` and run `npm run acp:contract` before taking one).
 - `@anthropic-ai/claude-agent-sdk@0.3.299` is pinned — its `manifest.json` targets Claude CLI 2.1.299, so check `claude --version` against it when
   bumping; the `@anthropic-ai/claude-agent-sdk-<platform>` optional deps are install-only (they bundle claude.exe) and must never ship in the installer.
 - The SDK is ESM-only, so it stays `external` in `scripts/build.mjs` and is packaged unpacked: `build.files`/`build.asarUnpack` carry it plus its runtime
@@ -354,7 +355,7 @@ variable that selects it.
   (`tabs.maxLiveTabs`) and idle discard apply to hidden scopes only — the visible scope's tabs are exempt.
 
 ### Terminal (P4b) & clipboard
-- `node-pty` is N-API, so its win32-x64 prebuild works in Electron without a rebuild — no postinstall; `npm run rebuild:native` (electron-builder
+- `node-pty` is N-API, so its win32-x64 prebuild works in Electron without a rebuild — no rebuild postinstall; the root `postinstall` and `scripts/after-pack.cjs` (darwin, `required`) only run `scripts/pty-helper-mode.cjs`, which chmods node-pty's `spawn-helper` to 0755 — node-pty 1.1.0 ships `prebuilds/darwin-*/spawn-helper` as 0644, and without the exec bit every macOS pty spawn fails with `posix_spawnp failed`; `npm run rebuild:native` (electron-builder
   install-app-deps) exists if a rebuild is ever needed (requires MSVC). node-pty is esbuild-external + `asarUnpack`ed and `build.files`-listed.
   Terminal output is never logged (byte counts only). devin-kind ptys get `WT_SESSION`/`TERM_PROGRAM` when unset so the `devin` CLI doesn't detect
   conhost (`terminal-env` carries `added: [...]`). On quit, `dispose()` taskkills the child tree before `proc.kill()` — ConPTY teardown on a live
